@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניהול תקציב אישי</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>ניהול תקציב אישי</h1>
+        <p class="subtitle">עקוב אחרי ההכנסות וההוצאות שלך</p>
+    </header>
+
+    <main>
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+            <div class="card card-balance">
+                <h3>יתרה</h3>
+                <p class="amount" id="balance">₪0.00</p>
+            </div>
+            <div class="card card-income">
+                <h3>הכנסות</h3>
+                <p class="amount" id="total-income">₪0.00</p>
+            </div>
+            <div class="card card-expense">
+                <h3>הוצאות</h3>
+                <p class="amount" id="total-expenses">₪0.00</p>
+            </div>
+        </section>
+
+        <!-- Chart Section -->
+        <section class="chart-section">
+            <div class="chart-container">
+                <h3>הוצאות לפי קטגוריה</h3>
+                <canvas id="expense-chart" width="300" height="300"></canvas>
+                <div id="chart-legend" class="chart-legend"></div>
+                <p id="no-chart-data" class="no-data-msg">אין נתונים להצגה</p>
+            </div>
+            <div class="chart-container">
+                <h3>הכנסות מול הוצאות - 6 חודשים אחרונים</h3>
+                <canvas id="monthly-chart" width="500" height="300"></canvas>
+                <p id="no-monthly-data" class="no-data-msg">אין נתונים להצגה</p>
+            </div>
+        </section>
+
+        <!-- Add Transaction -->
+        <section class="add-transaction">
+            <h2>הוספת תנועה</h2>
+            <form id="transaction-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="type">סוג</label>
+                        <select id="type" required>
+                            <option value="expense">הוצאה</option>
+                            <option value="income">הכנסה</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">סכום (₪)</label>
+                        <input type="number" id="amount" min="0.01" step="0.01" placeholder="0.00" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">קטגוריה</label>
+                        <select id="category" required>
+                            <optgroup label="הוצאות" id="expense-categories">
+                                <option value="מזון">מזון</option>
+                                <option value="דיור">דיור</option>
+                                <option value="תחבורה">תחבורה</option>
+                                <option value="בילויים">בילויים</option>
+                                <option value="קניות">קניות</option>
+                                <option value="חשבונות">חשבונות</option>
+                                <option value="בריאות">בריאות</option>
+                                <option value="חינוך">חינוך</option>
+                                <option value="אחר">אחר</option>
+                            </optgroup>
+                            <optgroup label="הכנסות" id="income-categories">
+                                <option value="משכורת">משכורת</option>
+                                <option value="פרילנס">פרילנס</option>
+                                <option value="השקעות">השקעות</option>
+                                <option value="מתנה">מתנה</option>
+                                <option value="הכנסה אחרת">הכנסה אחרת</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">תאריך</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label for="description">תיאור</label>
+                    <input type="text" id="description" placeholder="תיאור התנועה..." maxlength="100">
+                </div>
+                <button type="submit" id="submit-btn">הוסף תנועה</button>
+                <button type="button" id="cancel-edit-btn" class="btn-cancel hidden">ביטול עריכה</button>
+            </form>
+        </section>
+
+        <!-- Filters -->
+        <section class="filters">
+            <h2>סינון תנועות</h2>
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="filter-type">סוג</label>
+                    <select id="filter-type">
+                        <option value="all">הכל</option>
+                        <option value="income">הכנסות</option>
+                        <option value="expense">הוצאות</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filter-category">קטגוריה</label>
+                    <select id="filter-category">
+                        <option value="all">הכל</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filter-month">חודש</label>
+                    <input type="month" id="filter-month">
+                </div>
+                <div class="form-group">
+                    <label for="filter-search">חיפוש</label>
+                    <input type="text" id="filter-search" placeholder="חפש בתיאור...">
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions List -->
+        <section class="transactions">
+            <div class="transactions-header">
+                <h2>תנועות</h2>
+                <div class="transactions-actions">
+                    <button id="export-btn" class="btn-secondary" title="ייצוא ל-CSV">ייצוא CSV</button>
+                    <button id="clear-all-btn" class="btn-danger" title="מחק הכל">מחק הכל</button>
+                </div>
+            </div>
+            <div id="transactions-list" class="transactions-list">
+                <p class="no-data-msg" id="no-transactions">אין תנועות להצגה</p>
+            </div>
+        </section>
+
+        <!-- Budget Goals -->
+        <section class="budget-goals">
+            <h2>יעדי תקציב חודשיים</h2>
+            <form id="budget-goal-form" class="budget-goal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="goal-category">קטגוריה</label>
+                        <select id="goal-category">
+                            <option value="מזון">מזון</option>
+                            <option value="דיור">דיור</option>
+                            <option value="תחבורה">תחבורה</option>
+                            <option value="בילויים">בילויים</option>
+                            <option value="קניות">קניות</option>
+                            <option value="חשבונות">חשבונות</option>
+                            <option value="בריאות">בריאות</option>
+                            <option value="חינוך">חינוך</option>
+                            <option value="אחר">אחר</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-amount">תקציב מקסימלי (₪)</label>
+                        <input type="number" id="goal-amount" min="1" step="1" placeholder="0" required>
+                    </div>
+                    <button type="submit" class="btn-goal">הגדר יעד</button>
+                </div>
+            </form>
+            <div id="goals-list" class="goals-list"></div>
+        </section>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <p id="modal-message">האם למחוק את התנועה?</p>
+            <div class="modal-actions">
+                <button id="modal-confirm" class="btn-danger">מחק</button>
+                <button id="modal-cancel" class="btn-secondary">ביטול</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>ניהול תקציב אישי &copy; 2026</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
